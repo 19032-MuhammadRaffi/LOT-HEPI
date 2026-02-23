@@ -93,12 +93,16 @@ function processLot($conn, $coupon, $part_code, $tgl_lot, $shift, $qty, $status,
 }
 
 // MAIN LOGIC
-$coupon = isset($_GET['coupon']) ? $_GET['coupon'] : '';
-if (preg_match('/^(CSR|CDR|SRI|DRI|EVA)-\d{2}$/', $coupon)) {
-    echo "Coupon valid: " . htmlspecialchars($coupon);
-} else {
-    echo "Format coupon tidak valid!";
+$coupon = $_GET['coupon'] ?? '';
+
+if (!preg_match('/^(CSR|CDR|SRI|DRI|EVA)-(0[1-9]|[1-9][0-9])$/', $coupon)) {
+    echo "<script>
+        alert('Format coupon tidak valid!')
+        window.location.href = 'index.php'
+    </script>";
+    exit();
 }
+
 $part_code = getPartCode($coupon);
 
 if (!$part_code) {
