@@ -155,7 +155,6 @@ if (empty($data)) {
             <div class="col text-center">
                 <a href="index.php" class="btn btn-sm btn-outline-primary mx-1" style="width: 150px;">Dashboard</a>
                 <a href="history.php" class="btn btn-sm btn-outline-info mx-1" style="width: 150px;">Production Report</a>
-                <a href="inputPlanning.php" class="btn btn-sm btn-outline-warning mx-1" style="width: 150px;">Input Planning</a>
             </div>
             <!-- Button Logout -->
             <div class="col text-end">

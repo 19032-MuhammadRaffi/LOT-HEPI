@@ -87,11 +87,9 @@ $shiftLabel = "Shift $currentShift — Tanggal Lot: $tgl_lot";
 
 // ===== MAIN CODE =====
 
-$coupon = $_GET['coupon'];
-$parts = explode('-', $coupon);
-$part_code = $parts[0] . '-' . $parts[1];
+$coupon = $_GET['coupon'] ?? '';
+$coupon = strtoupper(trim($coupon));
 
-// === Mapping part code ke list model ===
 $partModelMap = [
     'SUC-IVT' => ['AU-X6B', 'AU-X8B', 'AU-X10'],
     'SUC-5K2' => ['AU-A5B', 'AU-A7B'],
@@ -115,30 +113,36 @@ $partModelMap = [
     'ALL-IDU' => ['All'],
 ];
 
-// === Tentukan model code berdasarkan part_code ===
-$modelCodes = $partModelMap[$part_code] ?? ['Check'];
+$validPartCodes = array_keys($partModelMap);
 
-// === Ambil total planning ===
-$shift_n = "shift$currentShift";
-
-if (in_array('All', $modelCodes)) {
-    $query = "SELECT SUM($shift_n) AS total_planning FROM production_plan WHERE plan_date = CURDATE()";
-} elseif (in_array('Check', $modelCodes)) {
-    $query = "SELECT SUM($shift_n) AS total_planning FROM production_plan WHERE model LIKE 'Check%' AND plan_date = CURDATE()";
-} else {
-    // Escape string untuk keamanan query
-    $escapedModels = array_map(function ($model) use ($conn) {
-        return "'" . mysqli_real_escape_string($conn, $model) . "%'";
-    }, $modelCodes);
-    $modelList = implode(',', $escapedModels);
-    $query = "SELECT SUM($shift_n) AS total_planning FROM production_plan WHERE (" .
-        implode(" OR ", array_map(fn($m) => "model LIKE $m", $escapedModels)) .
-        ") AND plan_date = CURDATE()";
+// 1️⃣ Validasi format umum (3 bagian dipisah - dan 2 digit terakhir)
+if (!preg_match('/^[A-Z]+-[A-Z0-9]+-(0[1-9]|[1-9][0-9])$/', $coupon)) {
+    echo "<script>alert('Format coupon tidak valid!'); window.location='index.php';</script>";
+    exit();
 }
 
-$checkPlanning = mysqli_query($conn, $query);
-$planningData = mysqli_fetch_assoc($checkPlanning);
-$totalPlanning = $planningData['total_planning'] ?? 0;
+$parts = explode('-', $coupon);
+
+// Pastikan ada minimal 3 bagian
+if (count($parts) < 3) {
+    echo "<script>alert('Format coupon salah!'); window.location='index.php';</script>";
+    exit();
+}
+
+// Ambil part code (gabungan 2 bagian pertama)
+$part_code = $parts[0] . '-' . $parts[1];
+
+// 2️⃣ Validasi part_code harus ada di mapping
+if (!in_array($part_code, $validPartCodes)) {
+    echo "<script>alert('Part code tidak terdaftar!'); window.location='index.php';</script>";
+    exit();
+}
+
+// ✅ Lolos validasi
+echo "Coupon valid & part code terdaftar!";
+
+// === Tentukan model code berdasarkan part_code ===
+$modelCodes = $partModelMap[$part_code] ?? ['Check'];
 
 // Cek History LOT
 $checkHistory = mysqli_query($conn, "SELECT SUM(qty) AS total FROM piping_history_lot WHERE status='OUT' AND DATE(tgl_lot) = CURDATE() AND shift = $currentShift AND coupon LIKE '$part_code%'");
@@ -176,7 +180,6 @@ if ($_SESSION['role'] === 'Leader-HE') {
         }
         processLot($conn, $coupon, $part_code, $tgl_lot_formatted, $shift, $qty, 'IN', true);
     } else {
-        // $data tidak ditemukan, artinya coupon belum ada, jadi buat baru
         processLot($conn, $coupon, $part_code, $tgl_lot_formatted, $shift, $qty, 'IN', false);
     }
 } else if ($_SESSION['role'] === 'Leader-ML') {
@@ -188,13 +191,6 @@ if ($_SESSION['role'] === 'Leader-HE') {
             echo "<script>alert('Coupon belum di Scan dari pihak HE!')</script>";
             echo "<script>window.location.href='index.php'</script>";
         } else {
-            if ($totalPlanning == 0 || $totalUsed >= $totalPlanning) {
-                echo "<script>alert('Gagal Scan! Harap Info ke Leader Main Line')</script>";
-                echo "<script>window.location.href='index.php'</script>";
-                writeLog("Gagal Scan: $coupon - $tgl_lot_formatted");
-                exit();
-            }
-
             $status = 'OUT';
             processLot($conn, $coupon, $part_code, $tgl_lot_formatted, $shift, $qty, $status, true);
         }
