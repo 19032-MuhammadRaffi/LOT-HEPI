@@ -1,6 +1,0 @@
-[2025-07-25 08:03:34] Executed lotQuery: INSERT INTO lot (coupon, tgl_lot, shift, qty, status) VALUES ('EVA-01', '2025-07-25 08:03:34', 1, 100, 'Used')
-[2025-07-25 08:03:34] Executed stokQuery: UPDATE stok SET qty = qty + 100 WHERE part_code = 'PEVA-B243JBEZ'
-[2025-07-25 08:03:34] Executed historyQuery: INSERT INTO history_lot (coupon, tgl_lot, shift, qty, status) VALUES ('EVA-01', '2025-07-25 08:03:34', 1, 100, 'IN')
-[2025-07-25 08:03:58] Executed lotQuery: INSERT INTO lot (coupon, tgl_lot, shift, qty, status) VALUES ('EVA-02', '2025-07-25 08:03:58', 1, 100, 'Used')
-[2025-07-25 08:03:58] Executed stokQuery: UPDATE stok SET qty = qty + 100 WHERE part_code = 'PEVA-B243JBEZ'
-[2025-07-25 08:03:58] Executed historyQuery: INSERT INTO history_lot (coupon, tgl_lot, shift, qty, status) VALUES ('EVA-02', '2025-07-25 08:03:58', 1, 100, 'IN')

@@ -92,14 +92,22 @@ function processLot($conn, $coupon, $part_code, $tgl_lot, $shift, $qty, $status,
     }
 }
 
-// ===== MAIN CODE =====
-
-$coupon = $_GET['coupon'];
+// MAIN LOGIC
+$coupon = isset($_GET['coupon']) ? $_GET['coupon'] : '';
+if (preg_match('/^(CSR|CDR|SRI|DRI|EVA)-\d{2}$/', $coupon)) {
+    echo "Coupon valid: " . htmlspecialchars($coupon);
+} else {
+    echo "Format coupon tidak valid!";
+}
 $part_code = getPartCode($coupon);
 
 if (!$part_code) {
-    echo "<script>alert('Coupon not registered!')</script>";
-    echo "<script>window.location.href='index.php'</script>";
+    echo "<script>
+    alert('Coupon not registered!')
+</script>";
+    echo "<script>
+    window.location.href = 'index.php'
+</script>";
     exit();
 }
 
@@ -115,8 +123,12 @@ if ($role === 'Leader-HE') {
 
     if ($data) {
         if ($data['status'] === 'Used') {
-            echo "<script>alert('Coupon already used!')</script>";
-            echo "<script>window.location.href='index.php'</script>";
+            echo "<script>
+    alert('Coupon already used!')
+</script>";
+            echo "<script>
+    window.location.href = 'index.php'
+</script>";
             exit();
         }
         processLot($conn, $coupon, $part_code, $tgl_lot_formatted, $shift, $qty, 'IN', true);
@@ -128,18 +140,30 @@ if ($role === 'Leader-HE') {
     $data = mysqli_fetch_assoc($checkCoupon);
     if ($data) {
         if ($data['status'] === 'Available') {
-            echo "<script>alert('Coupon cannot use!')</script>";
-            echo "<script>window.location.href='index.php'</script>";
+            echo "<script>
+    alert('Coupon cannot use!')
+</script>";
+            echo "<script>
+    window.location.href = 'index.php'
+</script>";
             exit();
         }
         processLot($conn, $coupon, $part_code, $tgl_lot_formatted, $shift, $qty, 'OUT', true);
     } else {
-        echo "<script>alert('Coupon not registered!')</script>";
-        echo "<script>window.location.href='index.php'</script>";
+        echo "<script>
+    alert('Coupon not registered!')
+</script>";
+        echo "<script>
+    window.location.href = 'index.php'
+</script>";
     }
 } else {
-    echo "<script>alert('Access denied!')</script>";
-    echo "<script>window.location.href='index.php'</script>";
+    echo "<script>
+    alert('Access denied!')
+</script>";
+    echo "<script>
+    window.location.href = 'index.php'
+</script>";
 }
 ?>
 <!-- @raffizh24 -->
